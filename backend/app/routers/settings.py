@@ -20,6 +20,9 @@ def list_settings():
 
 @router.post("/舱规")
 def set_setting(body: SettingIn):
+    # 定臂键受命运互斥保护，禁止从通用舱规混改（只能走 /api/定臂，且 A 臂会被拒）
+    if body.key == "run_probe_arm":
+        return {"ok": False, "错误": "定臂键受保护，禁止从舱规混改；请走 /api/定臂（A 臂未落定）"}
     with db() as conn:
         conn.execute(
             "INSERT INTO settings(key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",

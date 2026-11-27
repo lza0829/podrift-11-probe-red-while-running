@@ -19,6 +19,11 @@ export const api = {
   policy: () => j("/api/重启策"),
   setPolicy: (body) => j("/api/重启策", { method: "POST", body: JSON.stringify(body) }),
   align: () => j("/api/对读"),
+  redCells: () => j("/api/对读/红灯格"),
+  gaps: () => j("/api/缺口"),
+  replay: () => j("/api/重放"),
+  crossCheck: () => j("/api/互证"),
+  arm: () => j("/api/定臂"),
   settings: () => j("/api/舱规"),
   events: () => j("/api/事件"),
 };

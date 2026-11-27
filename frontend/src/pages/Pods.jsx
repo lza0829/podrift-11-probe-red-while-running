@@ -8,12 +8,12 @@ export default function Pods() {
     <>
       <div className="hero">
         <h1>舱体</h1>
-        <p>主舱登记、旁挂 sidecar、运行态与探针旁读。</p>
+        <p>主舱登记、旁挂 sidecar、运行态与探针旁读。运行中红灯格须有待补缺口互证。</p>
       </div>
       <div className="panel">
         <table>
           <thead>
-            <tr><th>舱</th><th>镜像</th><th>拉取</th><th>运行</th><th>sidecar</th><th>配额</th><th>探针</th></tr>
+            <tr><th>舱</th><th>镜像</th><th>拉取</th><th>运行</th><th>sidecar</th><th>配额</th><th>探针</th><th>红灯格</th></tr>
           </thead>
           <tbody>
             {rows.map((r) => (
@@ -24,7 +24,16 @@ export default function Pods() {
                 <td><span className={`tag ${r.run_state === "运行中" ? "ok" : "warn"}`}>{r.run_state}</span></td>
                 <td>{r.sidecar || "—"}</td>
                 <td>{r.cpu_quota}c / {r.mem_quota_mb}MB</td>
-                <td><span className={`tag ${r.probe_color === "绿" ? "ok" : "bad"}`}>{r.probe_color} · {r.fail_streak}</span></td>
+                <td>{r.probe_color
+                  ? <span className={`tag ${r.probe_color === "绿" ? "ok" : "bad"}`}>{r.probe_color} · {r.fail_streak}</span>
+                  : <span className="tag bad">无探针行</span>}</td>
+                <td>
+                  {r.red_cell ? (
+                    <span className="tag bad">
+                      {r.red_cell_reason}{r.cell_certified ? " · 已挂缺口" : " · 缺缺口！"}
+                    </span>
+                  ) : <span className="tag ok">否</span>}
+                </td>
               </tr>
             ))}
           </tbody>

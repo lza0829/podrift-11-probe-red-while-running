@@ -2,7 +2,8 @@ from __future__ import annotations
 from fastapi import APIRouter
 from pydantic import BaseModel
 from app.db import db
-from app.services.common import now_iso, rows
+from app.services import lifecycle
+from app.services.common import rows
 
 router = APIRouter(tags=["探针灯"])
 
@@ -28,12 +29,9 @@ def list_probes():
 
 @router.post("/探针/{pod_id}")
 def set_probe(pod_id: int, body: ProbePatch):
+    # 探针只走采样流水：只追加事件与采样，不回改历史；禁止只改运行后探针色。
+    streak = body.fail_streak
+    if streak is None:
+        streak = 0 if body.color == "绿" else 1
     with db() as conn:
-        streak = body.fail_streak
-        if streak is None:
-            streak = 0 if body.color == "绿" else 1
-        conn.execute(
-            "UPDATE probes SET color=?, fail_streak=?, updated_at=? WHERE pod_id=?",
-            (body.color, streak, now_iso(), pod_id),
-        )
-        return {"ok": True}
+        return lifecycle.record_probe(conn, pod_id, body.color, streak)
